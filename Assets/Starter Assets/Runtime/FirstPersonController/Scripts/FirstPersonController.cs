@@ -84,6 +84,7 @@ namespace StarterAssets
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
+		private GunRecoil _gunRecoil;
 
 		private const float _threshold = 0.01f;
 
@@ -112,6 +113,10 @@ namespace StarterAssets
 		{
 			_controller = GetComponent<CharacterController>();
 			_input = GetComponent<StarterAssetsInputs>();
+			if (_mainCamera != null)
+			{
+				_gunRecoil = _mainCamera.GetComponentInChildren<GunRecoil>();
+			}
 #if ENABLE_INPUT_SYSTEM
 			_playerInput = GetComponent<PlayerInput>();
 #else
@@ -283,6 +288,10 @@ namespace StarterAssets
 
 			TryDestroyTargetFromCameraCenter();
 			PlayShootVfx();
+			if (_gunRecoil != null)
+			{
+				_gunRecoil.Recoil();
+			}
 
 			if (ShootingSound != null)
 			{
