@@ -88,7 +88,7 @@ namespace StarterAssets
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
-		private Camera _mainCameraComponent;
+		private Component _cinemachineCamera;
 		private GunRecoil _gunRecoil;
 		private GameState _gameState;
 		private float _defaultFov;
@@ -124,13 +124,13 @@ namespace StarterAssets
 			_gameState = FindFirstObjectByType<GameState>();
 			if (_mainCamera != null)
 			{
-				_mainCameraComponent = _mainCamera.GetComponent<Camera>();
-				if (_mainCameraComponent != null)
-				{
-					_defaultFov = _mainCameraComponent.fieldOfView;
-				}
-
 				_gunRecoil = _mainCamera.GetComponentInChildren<GunRecoil>();
+			}
+
+			_cinemachineCamera = FindCinemachineCamera();
+			if (_cinemachineCamera != null && TryGetCinemachineFov(_cinemachineCamera, out float fov))
+			{
+				_defaultFov = fov;
 			}
 #if ENABLE_INPUT_SYSTEM
 			_playerInput = GetComponent<PlayerInput>();
@@ -358,7 +358,7 @@ namespace StarterAssets
 
 		private void HandleAim()
 		{
-			if (_gameState == null || _mainCameraComponent == null)
+			if (_gameState == null || _cinemachineCamera == null)
 			{
 				return;
 			}
@@ -373,10 +373,101 @@ namespace StarterAssets
 			_gameState.isAiming = aimingPressed;
 
 			float targetFov = _gameState.isAiming ? AimFov : _defaultFov;
-			_mainCameraComponent.fieldOfView = Mathf.Lerp(
-				_mainCameraComponent.fieldOfView,
-				targetFov,
-				Time.deltaTime * AimFovSpeed);
+			if (TryGetCinemachineFov(_cinemachineCamera, out float currentFov))
+			{
+				float nextFov = Mathf.Lerp(currentFov, targetFov, Time.deltaTime * AimFovSpeed);
+				SetCinemachineFov(_cinemachineCamera, nextFov);
+			}
+		}
+
+		private static Component FindCinemachineCamera()
+		{
+			MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+			for (int i = 0; i < behaviours.Length; i++)
+			{
+				MonoBehaviour behaviour = behaviours[i];
+				if (behaviour != null && behaviour.GetType().Name == "CinemachineCamera")
+				{
+					return behaviour;
+				}
+			}
+
+			return null;
+		}
+
+		private static bool TryGetCinemachineFov(Component cinemachineCamera, out float fov)
+		{
+			fov = 0f;
+			if (cinemachineCamera == null)
+			{
+				return false;
+			}
+
+			var lensProperty = cinemachineCamera.GetType().GetProperty("Lens");
+			if (lensProperty == null)
+			{
+				return false;
+			}
+
+			object lens = lensProperty.GetValue(cinemachineCamera);
+			if (lens == null)
+			{
+				return false;
+			}
+
+			var fovField = lens.GetType().GetField("FieldOfView");
+			if (fovField != null)
+			{
+				fov = (float)fovField.GetValue(lens);
+				return true;
+			}
+
+			var fovProperty = lens.GetType().GetProperty("FieldOfView");
+			if (fovProperty != null)
+			{
+				fov = (float)fovProperty.GetValue(lens);
+				return true;
+			}
+
+			return false;
+		}
+
+		private static bool SetCinemachineFov(Component cinemachineCamera, float fov)
+		{
+			if (cinemachineCamera == null)
+			{
+				return false;
+			}
+
+			var lensProperty = cinemachineCamera.GetType().GetProperty("Lens");
+			if (lensProperty == null)
+			{
+				return false;
+			}
+
+			object lens = lensProperty.GetValue(cinemachineCamera);
+			if (lens == null)
+			{
+				return false;
+			}
+
+			var fovField = lens.GetType().GetField("FieldOfView");
+			if (fovField != null)
+			{
+				fovField.SetValue(lens, fov);
+				lensProperty.SetValue(cinemachineCamera, lens);
+				return true;
+			}
+
+			var fovProperty = lens.GetType().GetProperty("FieldOfView");
+			if (fovProperty != null)
+			{
+				fovProperty.SetValue(lens, fov);
+				lensProperty.SetValue(cinemachineCamera, lens);
+				return true;
+			}
+
+			return false;
 		}
 
 		private void PlayShootVfx()
@@ -428,4 +519,5 @@ namespace StarterAssets
 			Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z), GroundedRadius);
 		}
 	}
+
 }
