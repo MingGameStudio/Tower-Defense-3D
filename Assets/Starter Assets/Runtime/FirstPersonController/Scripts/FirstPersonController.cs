@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Unity.Cinemachine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -88,7 +89,7 @@ namespace StarterAssets
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
-		private Component _cinemachineCamera;
+		private CinemachineCamera _cinemachineCamera;
 		private GunRecoil _gunRecoil;
 		private GameState _gameState;
 		private float _defaultFov;
@@ -127,10 +128,10 @@ namespace StarterAssets
 				_gunRecoil = _mainCamera.GetComponentInChildren<GunRecoil>();
 			}
 
-			_cinemachineCamera = FindCinemachineCamera();
-			if (_cinemachineCamera != null && TryGetCinemachineFov(_cinemachineCamera, out float fov))
+			_cinemachineCamera = FindFirstObjectByType<CinemachineCamera>();
+			if (_cinemachineCamera != null)
 			{
-				_defaultFov = fov;
+				_defaultFov = _cinemachineCamera.Lens.FieldOfView;
 			}
 #if ENABLE_INPUT_SYSTEM
 			_playerInput = GetComponent<PlayerInput>();
@@ -359,43 +360,30 @@ namespace StarterAssets
 		private void HandleAim()
 		{
 			if (_gameState == null || _cinemachineCamera == null)
-			{
 				return;
-			}
 
-			bool aimingPressed;
 #if ENABLE_INPUT_SYSTEM
-			aimingPressed = Mouse.current != null && Mouse.current.rightButton.isPressed;
+			bool toggleAim = Mouse.current != null
+				&& Mouse.current.rightButton.wasPressedThisFrame;
 #else
-			aimingPressed = Input.GetMouseButton(1);
+    bool toggleAim = Input.GetMouseButtonDown(1);
 #endif
 
-			_gameState.isAiming = aimingPressed;
+			if (toggleAim)
+				_gameState.isAiming = !_gameState.isAiming;
 
 			float targetFov = _gameState.isAiming ? AimFov : _defaultFov;
-			if (TryGetCinemachineFov(_cinemachineCamera, out float currentFov))
-			{
-				float nextFov = Mathf.Lerp(currentFov, targetFov, Time.deltaTime * AimFovSpeed);
-				SetCinemachineFov(_cinemachineCamera, nextFov);
-			}
+
+			var lens = _cinemachineCamera.Lens;
+			lens.FieldOfView = Mathf.Lerp(
+				lens.FieldOfView,
+				targetFov,
+				1f - Mathf.Exp(-Mathf.Max(0f, AimFovSpeed) * Time.deltaTime)
+			);
+			_cinemachineCamera.Lens = lens;
 		}
 
-		private static Component FindCinemachineCamera()
-		{
-			MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
-			for (int i = 0; i < behaviours.Length; i++)
-			{
-				MonoBehaviour behaviour = behaviours[i];
-				if (behaviour != null && behaviour.GetType().Name == "CinemachineCamera")
-				{
-					return behaviour;
-				}
-			}
-
-			return null;
-		}
-
-		private static bool TryGetCinemachineFov(Component cinemachineCamera, out float fov)
+		private static bool TryGetCinemachineFov(CinemachineCamera cinemachineCamera, out float fov)
 		{
 			fov = 0f;
 			if (cinemachineCamera == null)
