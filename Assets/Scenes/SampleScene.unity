@@ -1018,7 +1018,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 0
+  m_Value: 1
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -1545,6 +1545,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7647456d5faadc844b2ffa207f329ae6, type: 3}
   m_PrefabInstance: {fileID: 2113835800}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &450719696
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 450719698}
+  - component: {fileID: 450719697}
+  m_Layer: 0
+  m_Name: SlimeEnemy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &450719697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450719696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c468c475665644caabb1c632feef89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  moveSpeed: 2
+  pathPoints:
+  - {fileID: 368345822}
+  - {fileID: 1335853949}
+  - {fileID: 768164115}
+  - {fileID: 750354887}
+  castleController: {fileID: 0}
+  damageToCastle: 1
+--- !u!4 &450719698
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450719696}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 21, y: 0.283, z: 1}
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_ConstrainProportionsScale: 1
+  m_Children:
+  - {fileID: 1330711870}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &453491957
 GameObject:
   m_ObjectHideFlags: 0
@@ -1708,6 +1761,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CastleController
   maxHealth: 100
+  healthSlider: {fileID: 335476175}
 --- !u!1001 &482352641
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1870,7 +1924,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 526746193}
   m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 2.08}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1879,8 +1933,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 3}
-  m_SizeDelta: {x: 20, y: 5}
+  m_AnchoredPosition: {x: -0, y: 3}
+  m_SizeDelta: {x: 10, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &526746195
 MonoBehaviour:
@@ -2806,7 +2860,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 450719698}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalScale.x
@@ -2822,15 +2876,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 21
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2838,7 +2892,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       propertyPath: m_LocalRotation.y
@@ -2880,9 +2934,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1330711863}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1330711867}
@@ -4230,26 +4281,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
   m_PrefabInstance: {fileID: 850020659}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1330711863
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1330711862}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 41c468c475665644caabb1c632feef89, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  moveSpeed: 3
-  pathPoints:
-  - {fileID: 368345822}
-  - {fileID: 1335853949}
-  - {fileID: 768164115}
-  - {fileID: 750354887}
-  castleController: {fileID: 0}
-  damageToCastle: 1
 --- !u!95 &1330711867
 Animator:
   serializedVersion: 7
@@ -4272,6 +4303,11 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!4 &1330711870 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 377dcbfb3c4b6ac43823a81258aceb1f, type: 3}
+  m_PrefabInstance: {fileID: 850020659}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1335853949
 GameObject:
   m_ObjectHideFlags: 0
@@ -6580,7 +6616,7 @@ SceneRoots:
   - {fileID: 2021462377}
   - {fileID: 310745201}
   - {fileID: 1006918272}
-  - {fileID: 850020659}
+  - {fileID: 450719698}
   - {fileID: 1965264415}
   - {fileID: 700342779}
   - {fileID: 1575662454}

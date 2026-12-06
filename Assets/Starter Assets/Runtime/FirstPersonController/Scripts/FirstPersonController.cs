@@ -63,6 +63,10 @@ namespace StarterAssets
 		public Transform ShootingVfxSpawnPoint;
 		[Tooltip("Particle prefab to spawn when a shot hits a target")]
 		public GameObject ImpactVfxPrefab;
+		[Tooltip("Camera FOV while aiming")]
+		public float AimFov = 40f;
+		[Tooltip("How fast the camera transitions between normal and aim FOV")]
+		public float AimFovSpeed = 12f;
 
 		// cinemachine
 		private float _cinemachineTargetPitch;
@@ -84,9 +88,13 @@ namespace StarterAssets
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
+		private Camera _mainCameraComponent;
 		private GunRecoil _gunRecoil;
+		private GameState _gameState;
+		private float _defaultFov;
 
 		private const float _threshold = 0.01f;
+		private const float _reloadDuration = 2f;
 
 		private bool IsCurrentDeviceMouse
 		{
@@ -113,8 +121,15 @@ namespace StarterAssets
 		{
 			_controller = GetComponent<CharacterController>();
 			_input = GetComponent<StarterAssetsInputs>();
+			_gameState = FindFirstObjectByType<GameState>();
 			if (_mainCamera != null)
 			{
+				_mainCameraComponent = _mainCamera.GetComponent<Camera>();
+				if (_mainCameraComponent != null)
+				{
+					_defaultFov = _mainCameraComponent.fieldOfView;
+				}
+
 				_gunRecoil = _mainCamera.GetComponentInChildren<GunRecoil>();
 			}
 #if ENABLE_INPUT_SYSTEM
@@ -133,6 +148,8 @@ namespace StarterAssets
 			JumpAndGravity();
 			GroundedCheck();
 			Move();
+			HandleAim();
+			HandleReload();
 			HandleShoot();
 		}
 
@@ -274,6 +291,14 @@ namespace StarterAssets
 
 		private void HandleShoot()
 		{
+			if (_gameState != null)
+			{
+				if (_gameState.reloadTimer > 0f || _gameState.bulletNumber <= 0)
+				{
+					return;
+				}
+			}
+
 			bool shootPressedThisFrame;
 #if ENABLE_INPUT_SYSTEM
 			shootPressedThisFrame = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
@@ -284,6 +309,11 @@ namespace StarterAssets
 			if (!shootPressedThisFrame)
 			{
 				return;
+			}
+
+			if (_gameState != null)
+			{
+				_gameState.bulletNumber -= 1;
 			}
 
 			TryDestroyTargetFromCameraCenter();
@@ -297,6 +327,56 @@ namespace StarterAssets
 			{
 				AudioSource.PlayClipAtPoint(ShootingSound, transform.position, ShootingVolume);
 			}
+		}
+
+		private void HandleReload()
+		{
+			if (_gameState == null)
+			{
+				return;
+			}
+
+			bool reloadPressedThisFrame;
+#if ENABLE_INPUT_SYSTEM
+			reloadPressedThisFrame = Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+#else
+			reloadPressedThisFrame = Input.GetKeyDown(KeyCode.R);
+#endif
+
+			if (!reloadPressedThisFrame)
+			{
+				return;
+			}
+
+			if (_gameState.reloadTimer > 0f)
+			{
+				return;
+			}
+
+			_gameState.reloadTimer = _reloadDuration;
+		}
+
+		private void HandleAim()
+		{
+			if (_gameState == null || _mainCameraComponent == null)
+			{
+				return;
+			}
+
+			bool aimingPressed;
+#if ENABLE_INPUT_SYSTEM
+			aimingPressed = Mouse.current != null && Mouse.current.rightButton.isPressed;
+#else
+			aimingPressed = Input.GetMouseButton(1);
+#endif
+
+			_gameState.isAiming = aimingPressed;
+
+			float targetFov = _gameState.isAiming ? AimFov : _defaultFov;
+			_mainCameraComponent.fieldOfView = Mathf.Lerp(
+				_mainCameraComponent.fieldOfView,
+				targetFov,
+				Time.deltaTime * AimFovSpeed);
 		}
 
 		private void PlayShootVfx()
